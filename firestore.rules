@@ -1,0 +1,216 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'laptop7214q@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll(['id', 'name', 'category', 'pricePkr', 'stock', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'slug', 'name', 'category', 'description',
+          'pricePkr', 'compareAtPricePkr', 'stock', 'featured',
+          'bestSeller', 'rating', 'reviewCount', 'defaultColor',
+          'images', 'variants', 'specs', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 80 && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 140
+        && data.category is string && data.category.size() >= 2 && data.category.size() <= 60
+        && data.pricePkr is number && data.pricePkr >= 0 && data.pricePkr <= 10000000
+        && data.stock is number && data.stock >= 0 && data.stock <= 100000
+        && (!('compareAtPricePkr' in data) || (data.compareAtPricePkr is number && data.compareAtPricePkr >= 0 && data.compareAtPricePkr <= 10000000))
+        && (!('slug' in data) || (data.slug is string && data.slug.size() <= 120))
+        && (!('description' in data) || (data.description is string && data.description.size() <= 2000))
+        && (!('defaultColor' in data) || (data.defaultColor is string && data.defaultColor.size() <= 40))
+        && (!('featured' in data) || data.featured is bool)
+        && (!('bestSeller' in data) || data.bestSeller is bool)
+        && (!('rating' in data) || (data.rating is number && data.rating >= 0 && data.rating <= 5))
+        && (!('reviewCount' in data) || (data.reviewCount is number && data.reviewCount >= 0 && data.reviewCount <= 1000000))
+        && (!('images' in data) || (data.images is list && data.images.size() <= 12 && (data.images.size() == 0 || data.images[0] is string)))
+        && (!('variants' in data) || (data.variants is list && data.variants.size() <= 12))
+        && (!('specs' in data) || (data.specs is list && data.specs.size() <= 20))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['id', 'name', 'image'])
+        && data.keys().hasOnly(['id', 'name', 'image', 'description', 'sortOrder', 'enabled'])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 60 && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 60
+        && data.image is string && data.image.size() >= 1 && data.image.size() <= 500
+        && (!('description' in data) || (data.description is string && data.description.size() <= 300))
+        && (!('sortOrder' in data) || (data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000))
+        && (!('enabled' in data) || data.enabled is bool);
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'trackingNumber', 'customerName', 'phone', 'city', 'address',
+          'paymentMethod', 'status', 'items', 'subtotalPkr', 'shippingPkr',
+          'totalPkr', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'trackingNumber', 'customerId', 'customerName', 'phone', 'email', 'city', 'address',
+          'notes', 'paymentMethod', 'paymentStatus', 'status', 'items', 'subtotalPkr',
+          'shippingPkr', 'totalPkr', 'createdAt'
+        ])
+        && data.trackingNumber is string && data.trackingNumber.size() >= 6 && data.trackingNumber.size() <= 40 && data.trackingNumber.matches('^ZYV-[0-9]{4}-[A-Z0-9]{6}$')
+        && (!('customerId' in data) || (data.customerId is string && data.customerId.size() <= 40))
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 120
+        && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 25 && data.phone.matches('^[0-9+\\-\\s()]+$')
+        && (!('email' in data) || (data.email is string && data.email.size() <= 160))
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+        && data.address is string && data.address.size() >= 8 && data.address.size() <= 500
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 500))
+        && data.paymentMethod == 'COD'
+        && (!('paymentStatus' in data) || data.paymentStatus in ['Unpaid', 'Paid', 'Refunded'])
+        && data.status in ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled']
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 25
+        && data.subtotalPkr is number && data.subtotalPkr >= 0 && data.subtotalPkr <= 50000000
+        && data.shippingPkr is number && data.shippingPkr >= 0 && data.shippingPkr <= 50000
+        && data.totalPkr is number && data.totalPkr >= 0 && data.totalPkr <= 50050000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSupportMessage(data) {
+      return data.keys().hasAll(['name', 'phone', 'message', 'status', 'createdAt'])
+        && data.keys().hasOnly(['name', 'phone', 'message', 'status', 'createdAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 25 && data.phone.matches('^[0-9+\\-\\s()]+$')
+        && data.message is string && data.message.size() >= 5 && data.message.size() <= 1500
+        && data.status in ['New', 'In Progress', 'Resolved']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNewsletterSubscriber(data) {
+      return data.keys().hasAll(['email', 'createdAt'])
+        && data.keys().hasOnly(['email', 'createdAt'])
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+        && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.createdAt is timestamp;
+    }
+
+    function isValidStoreSetting(data) {
+      return data.keys().hasAll(['brandName', 'whatsappNumber', 'freeShippingThresholdPkr', 'shippingFeePkr'])
+        && data.keys().hasOnly(['brandName', 'whatsappNumber', 'freeShippingThresholdPkr', 'shippingFeePkr', 'supportEmail', 'announcementText'])
+        && data.brandName is string && data.brandName.size() <= 60
+        && data.whatsappNumber is string && data.whatsappNumber.size() <= 25
+        && data.freeShippingThresholdPkr is number && data.freeShippingThresholdPkr >= 0 && data.freeShippingThresholdPkr <= 1000000
+        && data.shippingFeePkr is number && data.shippingFeePkr >= 0 && data.shippingFeePkr <= 50000
+        && (!('supportEmail' in data) || (data.supportEmail is string && data.supportEmail.size() <= 140))
+        && (!('announcementText' in data) || (data.announcementText is string && data.announcementText.size() <= 160));
+    }
+
+    // Health check document for client startup verification
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Admin membership lookup table (managed server-side / console only)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isSignedIn() && request.auth.uid == adminId;
+      allow list, write: if false;
+    }
+
+    // Public catalog products (non-PII)
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isValidId(productId) && isValidProduct(incoming()) && isAdmin() && incoming().updatedAt == request.time;
+      allow update: if isValidId(productId) && isValidProduct(incoming()) && isAdmin()
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(productId) && isAdmin();
+    }
+
+    // Public catalog categories (non-PII)
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isValidId(categoryId) && isValidCategory(incoming()) && isAdmin();
+      allow update: if isValidId(categoryId) && isValidCategory(incoming()) && isAdmin() && incoming().id == existing().id;
+      allow delete: if isValidId(categoryId) && isAdmin();
+    }
+
+    // Public non-secret store settings
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if false;
+      allow create, update: if isValidId(settingId) && isValidStoreSetting(incoming()) && isAdmin();
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+
+    // Orders contain customer PII (phone, address). Guest create only; read/update/delete restricted to admins.
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().status == 'Pending'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(orderId)
+        && isValidOrder(incoming())
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        && incoming().trackingNumber == existing().trackingNumber
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(orderId) && isAdmin();
+    }
+
+    // Support messages contain customer PII (name, phone). Guest create only; reads/updates restricted to admins.
+    match /supportMessages/{messageId} {
+      allow get: if isValidId(messageId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(messageId)
+        && isValidSupportMessage(incoming())
+        && incoming().status == 'New'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(messageId)
+        && isValidSupportMessage(incoming())
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(messageId) && isAdmin();
+    }
+
+    // Newsletter signups contain email PII. Guest create only; reads restricted to admins.
+    match /newsletterSubscribers/{subscriberId} {
+      allow get: if isValidId(subscriberId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(subscriberId)
+        && isValidNewsletterSubscriber(incoming())
+        && incoming().createdAt == request.time;
+      allow update, delete: if isValidId(subscriberId) && isAdmin();
+    }
+  }
+}

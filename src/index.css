@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-zyvora-orange: #FF7919;
+  --color-zyvora-orange-hover: #E5660D;
+  --color-zyvora-orange-soft: #FFF1E6;
+  --color-zyvora-obsidian: #07090E;
+  --color-zyvora-navy: #0B0E14;
+  --color-zyvora-navy-soft: #121722;
+  --color-zyvora-slate: #1C2331;
+  --color-zyvora-mist: #F5F6F8;
+  --color-zyvora-ink: #0B0E14;
+  --color-zyvora-muted: #5B6472;
+  --color-zyvora-border: #E6E8EE;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-zyvora-ink);
+    background-color: #ffffff;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Signature cinematic black & orange lighting surfaces */
+.zyvora-hero-bg {
+  background:
+    radial-gradient(circle at 76% 48%, rgba(255, 121, 25, 0.24) 0%, rgba(255, 121, 25, 0.06) 28%, transparent 56%),
+    radial-gradient(circle at 18% 12%, rgba(26, 38, 66, 0.55) 0%, transparent 48%),
+    linear-gradient(125deg, #06080C 0%, #0D121D 52%, #07090E 100%);
+}
+
+.zyvora-beam {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 121, 25, 0.0) 15%,
+    rgba(255, 121, 25, 0.72) 50%,
+    rgba(255, 168, 92, 0.95) 62%,
+    transparent 100%
+  );
+  filter: blur(0.6px);
+  box-shadow: 0 0 18px rgba(255, 121, 25, 0.55);
+}
+
+.zyvora-platform-ring {
+  background: radial-gradient(ellipse at center, #1E2430 0%, #0D1119 64%, #06080C 100%);
+  box-shadow:
+    0 0 0 1.5px rgba(255, 121, 25, 0.78),
+    0 0 34px rgba(255, 121, 25, 0.34),
+    inset 0 2px 14px rgba(255, 121, 25, 0.22);
+}
+
+.zyvora-cta-glow {
+  box-shadow: 0 8px 24px -4px rgba(255, 121, 25, 0.48);
+}
+
+.zyvora-cta-glow:hover {
+  box-shadow: 0 12px 30px -4px rgba(255, 121, 25, 0.65);
+}
+
+/* Smooth compositor-only entrance & slide transitions */
+@keyframes zyvoraFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes zyvoraSlideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes zyvoraFloatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-fade-up {
+  animation: zyvoraFadeUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-slide-in-right {
+  animation: zyvoraSlideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-float-slow {
+  animation: zyvoraFloatSlow 5.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-slide-in-right,
+  .animate-float-slow {
+    animation: none !important;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .zyvora-invoice-print,
+  .zyvora-invoice-print * {
+    visibility: visible;
+  }
+  .zyvora-invoice-print {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 24px !important;
+  }
+  .zyvora-no-print {
+    display: none !important;
+  }
+}

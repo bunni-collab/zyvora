@@ -1,0 +1,6 @@
+{
+  "name": "ZYVORA",
+  "description": "Luxury consumer electronics storefront with Cash on Delivery checkout, live order tracking, customer support, and protected admin management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

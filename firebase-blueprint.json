@@ -1,0 +1,147 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Catalog product item sold on the ZYVORA storefront.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[a-z0-9\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "pricePkr": { "type": "number" },
+        "compareAtPricePkr": { "type": "number" },
+        "stock": { "type": "number" },
+        "featured": { "type": "boolean" },
+        "bestSeller": { "type": "boolean" },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "number" },
+        "defaultColor": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "images": { "type": "array" },
+        "variants": { "type": "array" },
+        "specs": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "category", "pricePkr", "stock", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Product category shown in navigation and shop filters.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "image": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "description": { "type": "string", "maxLength": 300 },
+        "sortOrder": { "type": "number" },
+        "enabled": { "type": "boolean" }
+      },
+      "required": ["id", "name", "image"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer Cash on Delivery order record.",
+      "type": "object",
+      "properties": {
+        "trackingNumber": { "type": "string", "minLength": 6, "maxLength": 40, "pattern": "^ZYV-[0-9]{4}-[A-Z0-9]{6}$" },
+        "customerId": { "type": "string", "maxLength": 40 },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 25, "pattern": "^[0-9+\\-\\s()]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "address": { "type": "string", "minLength": 8, "maxLength": 500 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "paymentMethod": { "type": "string", "enum": ["COD"] },
+        "paymentStatus": { "type": "string", "enum": ["Unpaid", "Paid", "Refunded"] },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Confirmed", "Processing", "Shipped", "Delivered", "Cancelled"]
+        },
+        "items": { "type": "array" },
+        "subtotalPkr": { "type": "number" },
+        "shippingPkr": { "type": "number" },
+        "totalPkr": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "trackingNumber",
+        "customerName",
+        "phone",
+        "city",
+        "address",
+        "paymentMethod",
+        "status",
+        "items",
+        "subtotalPkr",
+        "shippingPkr",
+        "totalPkr",
+        "createdAt"
+      ]
+    },
+    "SupportMessage": {
+      "title": "SupportMessage",
+      "description": "Customer support inquiry submitted through the support form or floating button.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 25, "pattern": "^[0-9+\\-\\s()]+$" },
+        "message": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["New", "In Progress", "Resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "phone", "message", "status", "createdAt"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Email signup from the storefront newsletter bar.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "StoreSetting": {
+      "title": "StoreSetting",
+      "description": "Public non-secret storefront configuration.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "maxLength": 60 },
+        "whatsappNumber": { "type": "string", "maxLength": 25 },
+        "freeShippingThresholdPkr": { "type": "number" },
+        "shippingFeePkr": { "type": "number" },
+        "supportEmail": { "type": "string", "maxLength": 140 },
+        "announcementText": { "type": "string", "maxLength": 160 }
+      },
+      "required": ["brandName", "whatsappNumber", "freeShippingThresholdPkr", "shippingFeePkr"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable ZYVORA catalog products managed by administrators."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Publicly readable product categories."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSetting" },
+      "description": "Public non-PII storefront settings."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Guest-created COD orders; reads and updates restricted to admins."
+    },
+    "/supportMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/SupportMessage" },
+      "description": "Guest-submitted support inquiries; reads and updates restricted to admins."
+    },
+    "/newsletterSubscribers/{subscriberId}": {
+      "schema": { "$ref": "#/entities/NewsletterSubscriber" },
+      "description": "Newsletter signups; reads restricted to admins."
+    }
+  }
+}
